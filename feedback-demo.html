@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Content Feedback – recreated demo</title>
+<meta name="description" content="A recreated demo of Content Feedback, a tool for checking drafts and collecting team feedback on campaigns. Fictional brand, sample content.">
+<meta property="og:title" content="Content Feedback – recreated demo">
+<meta property="og:description" content="A recreated demo of Content Feedback, a tool for checking drafts and collecting team feedback on campaigns. Fictional brand, sample content.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F5F1}
+a{color:#0E5E59}a:hover{color:#0A4743}
+h1,h2,h3{font-family:'Space Grotesk',Inter,sans-serif}
+button,input,textarea,select{font-family:inherit}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid #0E5E59;outline-offset:2px}
+</style>
+</head>
+<body>
+<div id="dc-root"></div>
+<template id="dc-tpl">
+<div style="min-height: 100vh; background: #F6F5F1; color: #16181D; font-family: Inter, system-ui, sans-serif; font-size: 15px; line-height: 1.5; display: flex; flex-direction: column">
+
+<div style="background: #16181D; color: #F6F5F1; padding: 10px 24px; display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; justify-content: space-between; font-size: 14px">
+<span><b>Recreated demo</b> · fictional brand "Daily Mat" · sample content, no live AI. The original is an internal tool I built at Habuild.</span>
+<a href="index.html" style="color: #8FD3C4; font-weight: 600">← Back to portfolio</a>
+</div>
+
+<div style="flex: 1; display: flex; flex-wrap: wrap; align-items: stretch">
+<aside style="flex: 1 1 220px; max-width: 260px; background: #FFFFFF; border-right: 1px solid #E4E2DB; padding: 24px 16px; display: flex; flex-direction: column; gap: 6px">
+<p style="margin: 0 0 4px 8px; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 18px">Content Feedback</p>
+<p style="margin: 0 0 16px 8px; font-size: 13px; color: #5B6169">for Daily Mat</p>
+<p style="margin: 8px 0 2px 8px; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #8A8F97">For writers</p>
+<button onClick="{{ goCheck }}" style="text-align: left; border: 0; border-radius: 10px; padding: 11px 12px; font-size: 15px; font-weight: 600; cursor: pointer; background: {{ tabC.bg }}; color: {{ tabC.color }}">Check a message</button>
+<p style="margin: 12px 0 2px 8px; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #8A8F97">For everyone</p>
+<button onClick="{{ goTeam }}" style="text-align: left; border: 0; border-radius: 10px; padding: 11px 12px; font-size: 15px; font-weight: 600; cursor: pointer; background: {{ tabT.bg }}; color: {{ tabT.color }}">Team feedback</button>
+<button onClick="{{ goReviews }}" style="text-align: left; border: 0; border-radius: 10px; padding: 11px 12px; font-size: 15px; font-weight: 600; cursor: pointer; background: {{ tabR.bg }}; color: {{ tabR.color }}">Saved reviews · {{ reviewCount }}</button>
+<p style="margin: 12px 0 2px 8px; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #8A8F97">Admin</p>
+<button onClick="{{ goAdmin }}" style="text-align: left; border: 0; border-radius: 10px; padding: 11px 12px; font-size: 15px; font-weight: 600; cursor: pointer; background: {{ tabA.bg }}; color: {{ tabA.color }}">Edit questions</button>
+</aside>
+
+<main style="flex: 999 1 600px; min-width: 0; padding: 32px clamp(20px, 4vw, 48px) 64px">
+
+<sc-if value="{{ isCheck }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 20px; max-width: 900px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h1 style="margin: 0; font-size: 28px; line-height: 1.25">First-level feedback on a draft</h1>
+<p style="margin: 0; color: #3D424B">Before a message goes to the team, see how it lands with member personas and with AI versions of your reviewers.</p>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
+<span style="font-size: 13px; color: #5B6169">Try a sample:</span>
+<sc-for list="{{ samples }}" as="sm" hint-placeholder-count="3"><button onClick="{{ sm.pick }}" style="border: 1.5px solid {{ sm.border }}; background: {{ sm.bg }}; border-radius: 999px; padding: 7px 13px; font-size: 13px; font-weight: 600; cursor: pointer; color: #16181D">{{ sm.label }}</button></sc-for>
+</div>
+<label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600">Your draft
+<textarea value="{{ draft }}" onChange="{{ setDraft }}" rows="6" style="font: inherit; font-weight: 400; font-size: 15px; padding: 14px 16px; border: 1.5px solid #C9C6BC; border-radius: 12px; background: #FFFFFF; resize: vertical"></textarea>
+</label>
+<div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center">
+<button onClick="{{ runCheck }}" style="border: 0; background: #0E5E59; color: #FFFFFF; border-radius: 999px; padding: 13px 24px; font-size: 15px; font-weight: 600; cursor: pointer">Get feedback →</button>
+<sc-if value="{{ hasResult }}" hint-placeholder-val="{{ false }}"><button onClick="{{ saveCheck }}" style="border: 1.5px solid #16181D; background: #FFFFFF; border-radius: 999px; padding: 11px 20px; font-size: 15px; font-weight: 600; cursor: pointer">Save this review</button></sc-if>
+</div>
+
+<sc-if value="{{ isChecking }}" hint-placeholder-val="{{ false }}">
+<div style="border: 1.5px dashed #C9C6BC; border-radius: 16px; padding: 18px; color: #5B6169">Reading your draft as four different people…</div>
+</sc-if>
+
+<sc-if value="{{ hasResult }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<div style="background: #EEF5F1; border-radius: 14px; padding: 14px 18px; display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center"><b>{{ summaryTitle }}</b><span style="color: #3D424B">{{ summaryText }}</span></div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px">
+<sc-for list="{{ personas }}" as="p" hint-placeholder-count="4">
+<div style="background: #FFFFFF; border: 1px solid #E4E2DB; border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; justify-content: space-between; gap: 8px; align-items: baseline"><span style="font-weight: 600">{{ p.name }}</span><span style="font-size: 12px; font-weight: 600; border-radius: 999px; padding: 3px 10px; background: {{ p.tagBg }}; color: {{ p.tagColor }}">{{ p.feel }}</span></div>
+<span style="font-size: 13px; color: #5B6169">{{ p.who }}</span>
+<p style="margin: 0; font-size: 14px; font-style: italic; color: #16181D">"{{ p.reaction }}"</p>
+<p style="margin: 0; font-size: 14px; color: #3D424B"><b>Try:</b> {{ p.tip }}</p>
+</div>
+</sc-for>
+</div>
+</div>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{ isTeam }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 18px; max-width: 760px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<p style="margin: 0; font-size: 15px; font-weight: 600; color: #0E5E59">Namaste 🙏</p>
+<h1 style="margin: 0; font-size: 28px; line-height: 1.25">How did the campaign go?</h1>
+<p style="margin: 0; color: #3D424B">Pick a campaign and tell us how the content felt and how the assets reached you. A few quick questions, about two minutes.</p>
+</div>
+<sc-if value="{{ sent }}" hint-placeholder-val="{{ false }}">
+<div style="background: #EEF5F1; border: 1px solid #0E5E59; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+<b>Thank you! Your feedback is saved.</b>
+<span style="color: #3D424B">The content team reads every review before the next campaign.</span>
+<div style="display: flex; flex-wrap: wrap; gap: 10px"><button onClick="{{ again }}" style="border: 0; background: #0E5E59; color: #FFFFFF; border-radius: 999px; padding: 10px 18px; font-weight: 600; cursor: pointer">Give more feedback</button><button onClick="{{ goReviews }}" style="border: 1.5px solid #16181D; background: #FFFFFF; border-radius: 999px; padding: 9px 18px; font-weight: 600; cursor: pointer">See saved reviews</button></div>
+</div>
+</sc-if>
+<sc-if value="{{ notSent }}" hint-placeholder-val="{{ true }}">
+<div style="background: #FFFFFF; border: 1px solid #E4E2DB; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+<span style="font-weight: 600">Which campaign?</span>
+<div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{ campaigns }}" as="c" hint-placeholder-count="3"><button onClick="{{ c.pick }}" style="border: 1.5px solid {{ c.border }}; background: {{ c.bg }}; border-radius: 999px; padding: 8px 14px; font-size: 14px; font-weight: 600; cursor: pointer; color: #16181D">{{ c.label }}</button></sc-for></div>
+</div>
+<sc-for list="{{ formQs }}" as="q" hint-placeholder-count="5">
+<div style="background: #FFFFFF; border: 1px solid #E4E2DB; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+<span style="align-self: flex-start; background: #E8F3EE; color: #0E5E59; border-radius: 999px; padding: 3px 10px; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase">{{ q.section }}</span>
+<span style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 19px">{{ q.num }} · {{ q.text }}{{ q.star }}</span>
+<sc-if value="{{ q.isRating }}" hint-placeholder-val="{{ true }}">
+<span style="font-size: 13px; color: #5B6169">1 = not good, 5 = great</span>
+<div style="display: flex; flex-wrap: wrap; gap: 8px"><button onClick="{{ q.o1.pick }}" style="width: 48px; height: 48px; border-radius: 50%; border: 1.5px solid {{ q.o1.border }}; background: {{ q.o1.bg }}; color: {{ q.o1.color }}; font-size: 17px; font-weight: 600; cursor: pointer">{{ q.o1.label }}</button><button onClick="{{ q.o2.pick }}" style="width: 48px; height: 48px; border-radius: 50%; border: 1.5px solid {{ q.o2.border }}; background: {{ q.o2.bg }}; color: {{ q.o2.color }}; font-size: 17px; font-weight: 600; cursor: pointer">{{ q.o2.label }}</button><button onClick="{{ q.o3.pick }}" style="width: 48px; height: 48px; border-radius: 50%; border: 1.5px solid {{ q.o3.border }}; background: {{ q.o3.bg }}; color: {{ q.o3.color }}; font-size: 17px; font-weight: 600; cursor: pointer">{{ q.o3.label }}</button><button onClick="{{ q.o4.pick }}" style="width: 48px; height: 48px; border-radius: 50%; border: 1.5px solid {{ q.o4.border }}; background: {{ q.o4.bg }}; color: {{ q.o4.color }}; font-size: 17px; font-weight: 600; cursor: pointer">{{ q.o4.label }}</button><button onClick="{{ q.o5.pick }}" style="width: 48px; height: 48px; border-radius: 50%; border: 1.5px solid {{ q.o5.border }}; background: {{ q.o5.bg }}; color: {{ q.o5.color }}; font-size: 17px; font-weight: 600; cursor: pointer">{{ q.o5.label }}</button></div>
+</sc-if>
+<sc-if value="{{ q.isChoice }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-if value="{{ q.o1.show }}" hint-placeholder-val="{{ true }}"><button onClick="{{ q.o1.pick }}" style="border-radius: 999px; border: 1.5px solid {{ q.o1.border }}; background: {{ q.o1.bg }}; color: {{ q.o1.color }}; padding: 9px 16px; font-size: 14px; font-weight: 600; cursor: pointer">{{ q.o1.label }}</button></sc-if><sc-if value="{{ q.o2.show }}" hint-placeholder-val="{{ true }}"><button onClick="{{ q.o2.pick }}" style="border-radius: 999px; border: 1.5px solid {{ q.o2.border }}; background: {{ q.o2.bg }}; color: {{ q.o2.color }}; padding: 9px 16px; font-size: 14px; font-weight: 600; cursor: pointer">{{ q.o2.label }}</button></sc-if><sc-if value="{{ q.o3.show }}" hint-placeholder-val="{{ true }}"><button onClick="{{ q.o3.pick }}" style="border-radius: 999px; border: 1.5px solid {{ q.o3.border }}; background: {{ q.o3.bg }}; color: {{ q.o3.color }}; padding: 9px 16px; font-size: 14px; font-weight: 600; cursor: pointer">{{ q.o3.label }}</button></sc-if><sc-if value="{{ q.o4.show }}" hint-placeholder-val="{{ true }}"><button onClick="{{ q.o4.pick }}" style="border-radius: 999px; border: 1.5px solid {{ q.o4.border }}; background: {{ q.o4.bg }}; color: {{ q.o4.color }}; padding: 9px 16px; font-size: 14px; font-weight: 600; cursor: pointer">{{ q.o4.label }}</button></sc-if></div>
+</sc-if>
+<sc-if value="{{ q.isText }}" hint-placeholder-val="{{ false }}">
+<textarea value="{{ q.value }}" onChange="{{ q.set }}" placeholder="{{ q.hint }}" rows="3" style="font: inherit; font-size: 15px; padding: 12px 14px; border: 1.5px solid #C9C6BC; border-radius: 12px; background: #FFFFFF; resize: vertical"></textarea>
+</sc-if>
+</div>
+</sc-for>
+<div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center">
+<button onClick="{{ submit }}" style="border: 0; background: #0E5E59; color: #FFFFFF; border-radius: 999px; padding: 13px 24px; font-size: 15px; font-weight: 600; cursor: pointer">Submit feedback</button>
+<span style="font-size: 13px; color: #B4471F">{{ formError }}</span>
+</div>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{ isReviews }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 18px; max-width: 900px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h1 style="margin: 0; font-size: 28px; line-height: 1.25">Saved reviews</h1>
+<p style="margin: 0; color: #3D424B">Everything in one place, so the team can pick up the points worth acting on before the next campaign.</p>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px">
+<div style="background: #FFFFFF; border: 1px solid #E4E2DB; border-radius: 14px; padding: 16px"><p style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 28px; font-weight: 700; color: #0E5E59">{{ stats.count }}</p><p style="margin: 0; font-size: 13px; color: #5B6169">reviews saved</p></div>
+<div style="background: #FFFFFF; border: 1px solid #E4E2DB; border-radius: 14px; padding: 16px"><p style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 28px; font-weight: 700; color: #0E5E59">{{ stats.avg }}</p><p style="margin: 0; font-size: 13px; color: #5B6169">average content rating (of 5)</p></div>
+<div style="background: #FFFFFF; border: 1px solid #E4E2DB; border-radius: 14px; padding: 16px"><p style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 28px; font-weight: 700; color: #0E5E59">{{ stats.onTime }}</p><p style="margin: 0; font-size: 13px; color: #5B6169">said assets arrived on time</p></div>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{ filters }}" as="f" hint-placeholder-count="3"><button onClick="{{ f.pick }}" style="border: 0; border-radius: 999px; padding: 7px 14px; font-size: 14px; font-weight: 600; cursor: pointer; background: {{ f.bg }}; color: {{ f.color }}">{{ f.label }}</button></sc-for></div>
+<div style="display: flex; flex-direction: column; gap: 12px">
+<sc-for list="{{ reviewList }}" as="r" hint-placeholder-count="3">
+<div style="background: #FFFFFF; border: 1px solid #E4E2DB; border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center"><span style="font-weight: 600">{{ r.title }}</span><span style="font-size: 12px; font-weight: 600; border-radius: 999px; padding: 3px 10px; background: {{ r.kindBg }}">{{ r.kind }}</span><span style="font-size: 13px; color: #5B6169">{{ r.meta }}</span></div>
+<p style="margin: 0; font-size: 14px; color: #3D424B; white-space: pre-line">{{ r.text }}</p>
+</div>
+</sc-for>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isAdmin }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 16px; max-width: 820px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h1 style="margin: 0; font-size: 28px; line-height: 1.25">Team feedback questions</h1>
+<p style="margin: 0; color: #3D424B">These are the questions the team sees on every campaign link. Up to 5 questions. Changes show on the Team feedback form straight away.</p>
+</div>
+<sc-for list="{{ editQs }}" as="e" hint-placeholder-count="5">
+<div style="background: #FFFFFF; border: 1px solid #E4E2DB; border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between">
+<b>Question {{ e.num }}</b>
+<div style="display: flex; gap: 8px">
+<button onClick="{{ e.up }}" aria-label="Move up" style="width: 38px; height: 38px; border-radius: 50%; border: 1.5px solid #D6D3CA; background: #FFFFFF; cursor: pointer; opacity: {{ e.upOp }}">↑</button>
+<button onClick="{{ e.down }}" aria-label="Move down" style="width: 38px; height: 38px; border-radius: 50%; border: 1.5px solid #D6D3CA; background: #FFFFFF; cursor: pointer; opacity: {{ e.downOp }}">↓</button>
+<button onClick="{{ e.remove }}" style="border: 1.5px solid #D9534F; color: #C0392B; background: #FFFFFF; border-radius: 999px; padding: 7px 14px; font-weight: 600; cursor: pointer">Remove</button>
+</div>
+</div>
+<input value="{{ e.text }}" onChange="{{ e.setText }}" aria-label="Question text" style="font: inherit; font-size: 15px; padding: 11px 13px; border: 1.5px solid #D6D3CA; border-radius: 10px">
+<div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center">
+<input value="{{ e.section }}" onChange="{{ e.setSection }}" aria-label="Section" style="flex: 1 1 160px; font: inherit; font-size: 14px; padding: 10px 12px; border: 1.5px solid #D6D3CA; border-radius: 10px">
+<select value="{{ e.type }}" onChange="{{ e.setType }}" aria-label="Answer type" style="flex: 1 1 160px; font: inherit; font-size: 14px; padding: 10px 12px; border: 1.5px solid #D6D3CA; border-radius: 10px; background: #FFFFFF">
+<option value="rating">Rating (1 to 5)</option>
+<option value="choice">Pick one</option>
+<option value="text">Written answer</option>
+</select>
+<button onClick="{{ e.toggleReq }}" style="border: 0; background: transparent; font-size: 14px; font-weight: 600; cursor: pointer; color: #16181D">{{ e.reqMark }} Required</button>
+</div>
+<sc-if value="{{ e.isChoice }}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: #5B6169">Options: {{ e.optText }}</span></sc-if>
+</div>
+</sc-for>
+<div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center">
+<button onClick="{{ addQ }}" style="border: 1.5px solid #D6D3CA; background: #FFFFFF; border-radius: 999px; padding: 10px 18px; font-weight: 600; cursor: pointer; opacity: {{ addOp }}">+ Add a question</button>
+<button onClick="{{ resetQs }}" style="border: 1.5px solid #16181D; background: #FFFFFF; border-radius: 999px; padding: 10px 18px; font-weight: 600; cursor: pointer">Reset to original</button>
+<span style="font-size: 13px; color: #5B6169">{{ addNote }}</span>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}">
+<div role="status" style="position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); background: #16181D; color: #FFFFFF; border-radius: 999px; padding: 11px 18px; font-size: 14px; font-weight: 600">{{ toast }}</div>
+</sc-if>
+
+</main>
+</div>
+</div>
+</template>
+<script>
+/* Tiny renderer for the portfolio demos: {{ holes }}, <sc-if>, <sc-for>, onClick/onChange. */
+(function () {
+  var inst, root, tpl, suppress = false, pending = false;
+  var HOLE = /\{\{\s*([^}]*?)\s*\}\}/g;
+  var EVENTS = { onclick: 'click', onchange: 'change', oninput: 'input', onkeydown: 'keydown' };
+  window.DCLogic = function (props) { this.props = props || {}; };
+  window.DCLogic.prototype.setState = function (p) {
+    Object.assign(this.state, typeof p === 'function' ? p(this.state) : p);
+    if (!suppress) schedule();
+  };
+  function schedule() {
+    if (pending) return; pending = true;
+    Promise.resolve().then(function () { pending = false; render(); });
+  }
+  function get(expr, scope) {
+    expr = expr.trim();
+    if (expr === 'true') return true; if (expr === 'false') return false;
+    if (/^-?\d+(\.\d+)?$/.test(expr)) return Number(expr);
+    var parts = expr.split('.'), v = scope[parts[0]];
+    for (var i = 1; i < parts.length; i++) { if (v == null) return undefined; v = v[parts[i]]; }
+    return v;
+  }
+  function single(str) { var m = (str || '').match(/^\s*\{\{\s*([^}]*?)\s*\}\}\s*$/); return m ? m[1] : null; }
+  function interp(str, scope) { return str.replace(HOLE, function (_, e) { var v = get(e, scope); return v == null ? '' : String(v); }); }
+  function build(node, scope, out) {
+    if (node.nodeType === 3) { out.appendChild(document.createTextNode(interp(node.nodeValue, scope))); return; }
+    if (node.nodeType !== 1) return;
+    var tag = node.tagName.toLowerCase();
+    if (tag === 'sc-if') {
+      var e = single(node.getAttribute('value'));
+      if (e != null && get(e, scope)) node.childNodes.forEach(function (c) { build(c, scope, out); });
+      return;
+    }
+    if (tag === 'sc-for') {
+      var le = single(node.getAttribute('list')), as = node.getAttribute('as');
+      var list = (le != null && get(le, scope)) || [];
+      list.forEach(function (item) {
+        var s = Object.create(scope); s[as] = item;
+        node.childNodes.forEach(function (c) { build(c, s, out); });
+      });
+      return;
+    }
+    var el = document.createElement(tag), valueProp;
+    Array.prototype.forEach.call(node.attributes, function (a) {
+      var n = a.name.toLowerCase();
+      if (n.indexOf('hint-') === 0) return;
+      if (EVENTS[n]) {
+        var ex = single(a.value), fn = ex != null ? get(ex, scope) : null;
+        if (typeof fn !== 'function') return;
+        var isText = tag === 'input' || tag === 'textarea';
+        var type = (n === 'onchange' && isText) ? 'input' : EVENTS[n];
+        el.addEventListener(type, function (ev) {
+          if (type === 'input') { suppress = true; try { fn(ev); } finally { suppress = false; } }
+          else fn(ev);
+        });
+        return;
+      }
+      var v = interp(a.value, scope);
+      if (n === 'value' && (tag === 'textarea' || tag === 'select' || tag === 'input')) { valueProp = v; if (tag === 'input') el.setAttribute('value', v); return; }
+      el.setAttribute(a.name, v);
+    });
+    node.childNodes.forEach(function (c) { build(c, scope, el); });
+    if (valueProp !== undefined) el.value = valueProp;
+    out.appendChild(el);
+  }
+  function render() {
+    var vals = inst.renderVals(), frag = document.createDocumentFragment();
+    tpl.content.childNodes.forEach(function (c) { build(c, vals, frag); });
+    root.replaceChildren(frag);
+  }
+  window.DC = { mount: function (C) {
+    tpl = document.getElementById('dc-tpl'); root = document.getElementById('dc-root');
+    inst = new C({}); render();
+  } };
+})();
+
+</script>
+<script>
+
+const SAMPLES = [
+  { label: 'Missed-class nudge', text: 'Hi {{Name}}, you missed 3 classes this week 😟\nDon\'t break your streak now!\nJoin tomorrow at 6:30 AM.\n[ JOIN CLASS ]',
+    summary: ['Needs a rewrite', 'Counting missed days makes people feel judged. Lead with the fresh start.'],
+    personas: [
+      { name: 'Meera, new member', who: 'Member persona · first month, practises before work', feel: 'Felt guilty', tone: 'bad', reaction: 'I already feel bad about this week. Now an app is counting it too.', tip: 'Drop the count. Try "Tomorrow is a fresh start, your spot is saved 🌿".' },
+      { name: 'Rajesh, regular', who: 'Member persona · busy parent, practises most evenings', feel: 'A bit pushy', tone: 'mid', reaction: 'The streak warning sounds like a threat. I just had a busy week.', tip: 'Acknowledge the busy week before the ask.' },
+      { name: 'Brand voice reviewer', who: 'AI version of the team reviewer', feel: 'Off-brand', tone: 'bad', reaction: 'Breaks two rules: never count missed days, no worried emoji.', tip: 'Use a gentle emoji (🌿 ☀️) and a warmer hook.' },
+      { name: 'Editor', who: 'AI version of the team editor', feel: 'Clear CTA', tone: 'good', reaction: 'Time and button are clear. Short enough for WhatsApp.', tip: 'Keep the time and the single button.' }
+    ] },
+  { label: 'Welcome message', text: 'Namaste {{Name}} ji 🙏\nWelcome to Daily Mat! Your first class is tomorrow at 6:30 AM.\nNo experience needed, we start gently.\n[ ADD TO CALENDAR ]',
+    summary: ['Ready with small tweaks', 'Warm and clear. One small addition would help nervous beginners.'],
+    personas: [
+      { name: 'Meera, new member', who: 'Member persona · first month, practises before work', feel: 'Reassured', tone: 'good', reaction: '"We start gently" is exactly what I needed to hear.', tip: 'Mention what to keep ready: a mat or towel, and water.' },
+      { name: 'Rajesh, regular', who: 'Member persona · busy parent, practises most evenings', feel: 'Clear', tone: 'good', reaction: 'Simple. I know when and what to tap.', tip: 'Add that an evening batch exists, for people like me.' },
+      { name: 'Brand voice reviewer', who: 'AI version of the team reviewer', feel: 'On-brand', tone: 'good', reaction: 'Greeting, hook, body and one CTA: the shape is right.', tip: 'Use the exact term "live class".' },
+      { name: 'Editor', who: 'AI version of the team editor', feel: 'Tighten', tone: 'mid', reaction: 'Line two carries two ideas.', tip: 'Split the welcome and the class time into two lines.' }
+    ] },
+  { label: 'Referral ask', text: 'Hi {{Name}} 👋\nShare Daily Mat with 5 friends and unlock premium content!!\nOffer ends tonight.\n[ SHARE NOW ]',
+    summary: ['Needs a rewrite', 'Feels like an ad. People invite one person they care about, not five contacts.'],
+    personas: [
+      { name: 'Meera, new member', who: 'Member persona · first month, practises before work', feel: 'Salesy', tone: 'bad', reaction: 'Five friends feels like a lot, and "tonight" feels like pressure.', tip: 'Ask for one person: "Who would you like on the mat with you?"' },
+      { name: 'Rajesh, regular', who: 'Member persona · busy parent, practises most evenings', feel: 'Not for me', tone: 'mid', reaction: 'I would share it with my wife, but not as a "deal".', tip: 'Make the reward shared: extra days for both of you.' },
+      { name: 'Brand voice reviewer', who: 'AI version of the team reviewer', feel: 'Off-brand', tone: 'bad', reaction: 'Double exclamation marks and false urgency are on the "never" list.', tip: 'Remove the deadline unless it is real.' },
+      { name: 'Editor', who: 'AI version of the team editor', feel: 'Clear CTA', tone: 'good', reaction: 'One button, short message.', tip: 'Change the button to [ INVITE ONE FRIEND ].' }
+    ] }
+];
+const TONES = { good: { bg: '#E2F6EC', color: '#14663A' }, mid: { bg: '#FBF2D8', color: '#8A6510' }, bad: { bg: '#FBE7ED', color: '#A8324F' } };
+const DEFAULT_QS = [
+  { id: 'q1', text: 'How did the content feel overall?', section: 'Content', type: 'rating', required: true, hint: '' },
+  { id: 'q2', text: 'What worked well, and what should we change?', section: 'Content', type: 'text', required: false, hint: 'A line you liked, something that felt off, any small idea helps' },
+  { id: 'q3', text: 'Did you get the assets (posters, creatives, copy) on time?', section: 'Delivery of assets', type: 'choice', required: true, hint: '', options: ['On time', 'A little late', 'Very late', 'Did not need assets'] },
+  { id: 'q4', text: 'Was anything missing, wrong or hard to find in the assets?', section: 'Delivery of assets', type: 'text', required: false, hint: 'e.g. wrong size, old copy, link did not open (optional)' },
+  { id: 'q5', text: 'Anything else you would like to share?', section: 'Additional feedback', type: 'text', required: false, hint: 'Optional' }
+];
+const CAMPAIGNS = ['21-day challenge · week 1', 'Monsoon water habit', 'Renewal reminders'];
+const SEED = [
+  { kind: 'Team', title: '21-day challenge · week 1', meta: 'Support team · 2 days ago', rating: 4, assets: 'On time', lines: [{ k: 'Worked well', v: 'Members loved the Day 3 streak card, many shared it.' }, { k: 'Change', v: 'The Hindi version of Day 1 felt formal compared to Hinglish.' }] },
+  { kind: 'Team', title: 'Monsoon water habit', meta: 'Trainer · 4 days ago', rating: 5, assets: 'On time', lines: [{ k: 'Worked well', v: 'The evening check-in question gets lots of replies in class chats.' }] },
+  { kind: 'First level', title: 'Missed-class nudge', meta: 'Writer · AI check · last week', rating: 0, assets: '', lines: [{ k: 'Verdict', v: 'Needs a rewrite: counting missed days felt judgemental.' }] }
+];
+const ON = { bg: '#EEF5F1', border: '#0E5E59' };
+const OFF = { bg: '#FFFFFF', border: '#D6D3CA' };
+const TAB_ON = { bg: '#0E5E59', color: '#FFFFFF' };
+const TAB_OFF = { bg: 'transparent', color: '#16181D' };
+const clone = (a) => a.map((q) => Object.assign({}, q, q.options ? { options: q.options.slice() } : {}));
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { tab: 'check', sample: 0, draft: SAMPLES[0].text, checking: false, result: -1, qs: clone(DEFAULT_QS), campaign: CAMPAIGNS[0], answers: {}, sent: false, formError: '', reviews: SEED.slice(), filter: 'all', toast: '', nextId: 6 };
+  }
+  componentWillUnmount() { clearTimeout(this.ct); clearTimeout(this.tt); }
+  say(msg) { this.setState({ toast: msg }); clearTimeout(this.tt); this.tt = setTimeout(() => this.setState({ toast: '' }), 2400); }
+  runCheck() {
+    clearTimeout(this.ct);
+    const idx = this.state.sample;
+    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) { this.setState({ checking: false, result: idx }); return; }
+    this.setState({ checking: true, result: -1 });
+    this.ct = setTimeout(() => this.setState({ checking: false, result: idx }), 1100);
+  }
+  move(i, d) {
+    const qs = this.state.qs.slice(); const j = i + d;
+    if (j < 0 || j >= qs.length) return;
+    const t = qs[i]; qs[i] = qs[j]; qs[j] = t; this.setState({ qs });
+  }
+  patchQ(i, patch) {
+    const qs = this.state.qs.slice(); qs[i] = Object.assign({}, qs[i], patch);
+    if (patch.type === 'choice' && !qs[i].options) qs[i].options = ['Yes', 'Somewhat', 'No'];
+    this.setState({ qs });
+  }
+  submit() {
+    const s = this.state;
+    const missing = s.qs.filter((q) => q.required && (s.answers[q.id] === undefined || s.answers[q.id] === ''));
+    if (missing.length) { this.setState({ formError: 'Please answer the questions marked *' }); return; }
+    const lines = [];
+    let rating = 0; let assets = '';
+    s.qs.forEach((q) => {
+      const v = s.answers[q.id];
+      if (v === undefined || v === '') return;
+      if (q.type === 'rating') { rating = v; lines.push({ k: q.text, v: v + ' / 5' }); }
+      else if (q.type === 'choice') { if (q.id === 'q3') assets = v; lines.push({ k: q.text, v: String(v) }); }
+      else lines.push({ k: q.text, v: String(v) });
+    });
+    const review = { kind: 'Team', title: s.campaign, meta: 'You · just now', rating, assets, lines };
+    this.setState({ reviews: [review].concat(s.reviews), sent: true, answers: {}, formError: '' });
+  }
+  renderVals() {
+    const s = this.state;
+    const tab = (k) => (s.tab === k ? TAB_ON : TAB_OFF);
+    const pill = (on) => (on ? { bg: '#16181D', color: '#FFFFFF' } : { bg: 'transparent', color: '#16181D' });
+    const res = s.result > -1 ? SAMPLES[s.result] : null;
+    const formQs = s.qs.map((q, i) => {
+      const val = s.answers[q.id];
+      const setAns = (v) => this.setState({ answers: Object.assign({}, this.state.answers, { [q.id]: v }), formError: '' });
+      const optList = q.type === 'rating' ? [1, 2, 3, 4, 5] : (q.options || []);
+      const item = {
+        num: i + 1, text: q.text, section: q.section, star: q.required ? ' *' : '', hint: q.hint || '',
+        isRating: q.type === 'rating', isChoice: q.type === 'choice', isText: q.type === 'text',
+        value: val || '', set: (e) => setAns(e.target.value),
+        opts: optList
+      };
+      const mk = (o) => { if (o === undefined) return { show: false, label: '', bg: '#FFFFFF', color: '#16181D', border: '#D6D3CA', pick: () => {} }; const on = val === o; return { show: true, label: String(o), bg: on ? '#0E5E59' : '#FFFFFF', color: on ? '#FFFFFF' : '#16181D', border: on ? '#0E5E59' : '#D6D3CA', pick: () => setAns(o) }; };
+      ['o1', 'o2', 'o3', 'o4', 'o5'].forEach((k, j) => { item[k] = mk(optList[j]); });
+      return item;
+    });
+    const team = s.reviews.filter((r) => r.kind === 'Team');
+    const rated = team.filter((r) => r.rating);
+    const avg = rated.length ? (rated.reduce((a, r) => a + r.rating, 0) / rated.length).toFixed(1) : '–';
+    const withAssets = team.filter((r) => r.assets && r.assets !== 'Did not need assets');
+    const onTime = withAssets.length ? Math.round(100 * withAssets.filter((r) => r.assets === 'On time').length / withAssets.length) + '%' : '–';
+    const shown = s.reviews.filter((r) => s.filter === 'all' || (s.filter === 'team' ? r.kind === 'Team' : r.kind === 'First level'));
+    const full = s.qs.length >= 5;
+    return {
+      tabC: tab('check'), tabT: tab('team'), tabR: tab('reviews'), tabA: tab('admin'),
+      goCheck: () => this.setState({ tab: 'check' }), goTeam: () => this.setState({ tab: 'team' }),
+      goReviews: () => this.setState({ tab: 'reviews' }), goAdmin: () => this.setState({ tab: 'admin' }),
+      isCheck: s.tab === 'check', isTeam: s.tab === 'team', isReviews: s.tab === 'reviews', isAdmin: s.tab === 'admin',
+      reviewCount: s.reviews.length,
+      samples: SAMPLES.map((sm, i) => { const on = s.sample === i; return { label: sm.label, bg: on ? ON.bg : OFF.bg, border: on ? ON.border : OFF.border, pick: () => { clearTimeout(this.ct); this.setState({ sample: i, draft: sm.text, result: -1, checking: false }); } }; }),
+      draft: s.draft, setDraft: (e) => this.setState({ draft: e.target.value }),
+      runCheck: () => this.runCheck(),
+      isChecking: s.checking, hasResult: !!res,
+      summaryTitle: res ? res.summary[0] : '', summaryText: res ? res.summary[1] : '',
+      personas: res ? res.personas.map((p) => ({ name: p.name, who: p.who, feel: p.feel, reaction: p.reaction, tip: p.tip, tagBg: TONES[p.tone].bg, tagColor: TONES[p.tone].color })) : [],
+      saveCheck: () => { if (!res) return; this.setState({ reviews: [{ kind: 'First level', title: res.label, meta: 'You · AI check · just now', rating: 0, assets: '', lines: [{ k: 'Verdict', v: res.summary[0] + ': ' + res.summary[1] }] }].concat(this.state.reviews) }); this.say('Saved to reviews · demo'); },
+      campaigns: CAMPAIGNS.map((c) => { const on = s.campaign === c; return { label: c, bg: on ? ON.bg : OFF.bg, border: on ? ON.border : OFF.border, pick: () => this.setState({ campaign: c }) }; }),
+      formQs, sent: s.sent, notSent: !s.sent, formError: s.formError,
+      submit: () => this.submit(), again: () => this.setState({ sent: false }),
+      stats: { count: s.reviews.length, avg, onTime },
+      filters: [['all', 'All'], ['team', 'Team feedback'], ['first', 'First level']].map(([k, label]) => Object.assign({ label, pick: () => this.setState({ filter: k }) }, pill(s.filter === k))),
+      reviewList: shown.map((r) => ({ title: r.title, kind: r.kind, meta: r.meta + (r.rating ? ' · ' + r.rating + '/5' : '') + (r.assets ? ' · assets: ' + r.assets.toLowerCase() : ''), kindBg: r.kind === 'Team' ? '#E8F3EE' : '#EFECFC', text: r.lines.map((ln) => ln.k + ': ' + ln.v).join('\n') })),
+      editQs: s.qs.map((q, i) => ({
+        num: i + 1, text: q.text, section: q.section, type: q.type, isChoice: q.type === 'choice', optText: (q.options || []).join(' · '),
+        reqMark: q.required ? '☑' : '☐', upOp: i === 0 ? 0.35 : 1, downOp: i === s.qs.length - 1 ? 0.35 : 1,
+        up: () => this.move(i, -1), down: () => this.move(i, 1),
+        remove: () => { if (this.state.qs.length <= 1) { this.say('Keep at least one question'); return; } this.setState({ qs: this.state.qs.filter((_, k) => k !== i) }); },
+        setText: (e) => this.patchQ(i, { text: e.target.value }),
+        setSection: (e) => this.patchQ(i, { section: e.target.value }),
+        setType: (e) => this.patchQ(i, { type: e.target.value }),
+        toggleReq: () => this.patchQ(i, { required: !this.state.qs[i].required })
+      })),
+      addOp: full ? 0.4 : 1,
+      addNote: full ? 'That is the most questions we allow. Remove one to add another.' : '',
+      addQ: () => { if (this.state.qs.length >= 5) { this.say('Up to 5 questions'); return; } const id = 'q' + this.state.nextId; this.setState({ qs: this.state.qs.concat([{ id, text: 'New question', section: 'Content', type: 'text', required: false, hint: 'Optional' }]), nextId: this.state.nextId + 1 }); },
+      resetQs: () => { this.setState({ qs: clone(DEFAULT_QS), answers: {} }); this.say('Questions reset to original'); },
+      hasToast: !!s.toast, toast: s.toast
+    };
+  }
+}
+
+DC.mount(Component);
+</script>
+</body>
+</html>
